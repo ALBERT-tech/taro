@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Таро Оракул ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0015 0%, #1a0033 50%, #0f0020 100%);
+            color: #e8e8e8;
+            font-family: 'Georgia', serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(102, 51, 153, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            background: rgba(10, 0, 21, 0.8);
+            padding: 25px 15px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.15), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            max-height: 100vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            animation: glow 3s ease-in-out infinite;
+            letter-spacing: 2px;
+        }
+
+        .instruction {
+            font-size: 0.95rem;
+            color: #d8b8ff;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-style: italic;
+            background: rgba(102, 51, 153, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid #ffd700;
+        }
+
+        .instruction strong {
+            color: #ffd700;
+        }
+
+        /* Главная кнопка */
+        .btn-container {
+            margin: 25px 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-main {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffe64d, #ffd700, #cc8800);
+            color: #000;
+            border: 4px solid #ffd700;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6),
+                        0 8px 20px rgba(0, 0, 0, 0.4),
+                        inset -2px -2px 5px rgba(0, 0, 0, 0.2),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            -webkit-appearance: none;
+            appearance: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            padding: 0;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-main:hover:not(:disabled)::before {
+            left: 100%;
+        }
+
+        .btn-main:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.9),
+                        0 12px 30px rgba(0, 0, 0, 0.5),
+                        inset 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-main:active:not(:disabled) {
+            transform: scale(0.92);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6),
+                        inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-main:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Контейнер карты */
+        .card-section {
+            margin-top: 15px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-container {
+            opacity: 0;
+            transform: scale(0.8) rotateY(20deg);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            perspective: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-container.show {
+            opacity: 1;
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .card-image {
+            max-width: 220px;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(255, 215, 0, 0.4),
+                        0 5px 15px rgba(0, 0, 0, 0.5);
+            margin-bottom: 12px;
+            border: 3px solid #ffd700;
+            transition: all 0.3s ease;
+        }
+
+        .card-image:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 60px rgba(255, 215, 0, 0.6),
+                        0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        #card-number {
+            font-size: 0.75rem;
+            color: #b8b8b8;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        #card-name {
+            font-size: 1.8rem;
+            color: #ffd700;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            line-height: 1.2;
+        }
+
+        #card-description {
+            font-size: 0.9rem;
+            color: #c8c8c8;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            font-family: 'Arial', sans-serif;
+            font-style: italic;
+        }
+
+        #card-meaning {
+            font-size: 0.85rem;
+            color: #b8b8b8;
+            line-height: 1.5;
+            font-family: 'Arial', sans-serif;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+
+        /* Кнопка управления звуком */
+        .btn-sound {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 215, 0, 0.15);
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-family: Arial, sans-serif;
+            letter-spacing: 0.5px;
+            -webkit-appearance: none;
+            appearance: none;
+            z-index: 10;
+        }
+
+        .btn-sound:hover {
+            background: rgba(255, 215, 0, 0.25);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .btn-sound:active {
+            transform: scale(0.95);
+        }
+
+        /* Анимация свечения */
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            }
+            50% {
+                text-shadow: 0 0 40px rgba(255, 215, 0, 0.9);
+            }
+        }
+
+        /* Адаптив для мобильных */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 12px;
+                border-radius: 12px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 12px;
+            }
+
+            .instruction {
+                font-size: 0.9rem;
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .btn-main {
+                width: 110px;
+                height: 110px;
+                font-size: 13px;
+                border-width: 3px;
+            }
+
+            .btn-sound {
+                top: 8px;
+                right: 8px;
+                padding: 7px 10px;
+                font-size: 10px;
+            }
+
+            .card-image {
+                max-width: 200px;
+                border-width: 2px;
+                margin-bottom: 10px;
+            }
+
+            #card-name {
+                font-size: 1.6rem;
+                margin-bottom: 6px;
+            }
+
+            #card-description {
+                font-size: 0.85rem;
+                margin-bottom: 6px;
+            }
+
+            #card-meaning {
+                font-size: 0.8rem;
+            }
+
+            .card-section {
+                min-height: 280px;
+                margin-top: 10px;
+            }
+
+            #card-number {
+                font-size: 0.7rem;
+                margin-bottom: 3px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            .container {
+                padding: 18px 10px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 10px;
+            }
+
+            .instruction {
+                font-size: 0.85rem;
+                padding: 10px;
+                margin-bottom: 12px;
+            }
+
+            .btn-main {
+                width: 100px;
+                height: 100px;
+                border-width: 3px;
+                font-size: 12px;
+            }
+
+            .card-image {
+                max-width: 180px;
+            }
+
+            #card-name {
+                font-size: 1.4rem;
+            }
+
+            .card-section {
+                min-height: 250px;
+            }
+        }
+
+        /* Скрытое поле для звука */
+        audio {
+            display: none;
+        }
+
+        .empty-state {
+            color: #d8b8ff;
+            font-size: 1rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button id="btn-sound" class="btn-sound">🔊 Звук</button>
+
+        <h1>✨ Таро Оракул ✨</h1>
+        
+        <div class="instruction">
+            <strong>Как это работает:</strong><br>
+            Задайте вопрос <strong>вслух</strong> или <strong>про себя</strong>,<br>
+            затем нажмите кнопку «ПОЛУЧИТЬ ПОДСКАЗКУ»
+        </div>
+
+        <!-- Кнопка -->
+        <div class="btn-container">
+            <button id="btn-ask" class="btn-main">ПОЛУЧИТЬ<br>ПОДСКАЗКУ</button>
+        </div>
+
+        <!-- Контейнер для карты -->
+        <div class="card-section">
+            <div id="card-container" class="card-container">
+                <div id="card-number"></div>
+                <img id="card-image" src="" alt="Карта Таро" class="card-image">
+                <h2 id="card-name"></h2>
+                <p id="card-description"></p>
+                <p id="card-meaning"></p>
+            </div>
+            <p class="empty-state" id="empty-text">✨ Ждём вашего вопроса... ✨</p>
+        </div>
+    </div>
+
+    <!-- Аудио элемент -->
+    <audio id="sound-effect"></audio>
+
+    <script>
+        // ========== ВОЛШЕБНЫЙ ЗВУК (встроенный) ==========
+        // Это синтезированный магический звук (пианино + ревербь)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playMagicSound() {
+            const now = audioContext.currentTime;
+            const notes = [523.25, 659.25, 783.99]; // До, Ми, Соль (аккорд)
+            
+            notes.forEach((freq, idx) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.start(now);
+                osc.stop(now + 1.5);
+            });
+        }
+
+        // ========== ДАННЫЕ КАРТ ТАРО (Все 78 карт) ==========
+        const cards = [
+            { "id": 0, "name": "Шут", "number": "0", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-fool.jpg", "description": "Начало, спонтанность, доверие", "meaning": "Новое начало, приключение, свобода" },
+            { "id": 1, "name": "Маг", "number": "I", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-magician.jpg", "description": "Воля, мастерство, начало", "meaning": "Способности, мастерство, воля" },
+            { "id": 2, "name": "Жрица", "number": "II", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-priestess.jpg", "description": "Интуиция, тайна, мудрость", "meaning": "Интуиция, подсознание, мудрость" },
+            { "id": 3, "name": "Императрица", "number": "III", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-empress.jpg", "description": "Плодородие, творчество, красота", "meaning": "Материнство, красота, процветание" },
+            { "id": 4, "name": "Император", "number": "IV", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-emperor.jpg", "description": "Власть, авторитет, контроль", "meaning": "Власть, авторитет, лидерство" },
+            { "id": 5, "name": "Иерофант", "number": "V", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-hierophant.jpg", "description": "Традиция, обучение, духовность", "meaning": "Традиция, обучение, система" },
+            { "id": 6, "name": "Влюбленные", "number": "VI", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-lovers.jpg", "description": "Любовь, выбор, единство", "meaning": "Любовь, гармония, выбор" },
+            { "id": 7, "name": "Колесница", "number": "VII", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-chariot.jpg", "description": "Движение, успех, воля", "meaning": "Успех, движение, контроль" },
+            { "id": 8, "name": "Сила", "number": "VIII", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/strength.jpg", "description": "Мудрость, мужество, терпение", "meaning": "Внутренняя сила, мужество" },
+            { "id": 9, "name": "Отшельник", "number": "IX", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-hermit.jpg", "description": "Уединение, поиск, мудрость", "meaning": "Поиск, мудрость, размышление" },
+            { "id": 10, "name": "Колесо Фортуны", "number": "X", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/wheel-of-fortune.jpg", "description": "Судьба, цикл, удача", "meaning": "Удача, судьба, перемены" },
+            { "id": 11, "name": "Справедливость", "number": "XI", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/justice.jpg", "description": "Справедливость, истина, баланс", "meaning": "Справедливость, истина, решение" },
+            { "id": 12, "name": "Повешенный", "number": "XII", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-hanged-man.jpg", "description": "Пауза, жертва, новый взгляд", "meaning": "Пауза, перспектива, жертва" },
+            { "id": 13, "name": "Смерть", "number": "XIII", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/death.jpg", "description": "Трансформация, перемена, конец", "meaning": "Трансформация, новое начало" },
+            { "id": 14, "name": "Умеренность", "number": "XIV", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/temperance.jpg", "description": "Баланс, гармония, терпение", "meaning": "Баланс, модерация, гармония" },
+            { "id": 15, "name": "Дьявол", "number": "XV", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-devil.jpg", "description": "Материализм, зависимость, магия", "meaning": "Зависимость, иллюзии, материя" },
+            { "id": 16, "name": "Башня", "number": "XVI", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-tower.jpg", "description": "Разрушение, озарение, кризис", "meaning": "Разрушение, озарение, перемены" },
+            { "id": 17, "name": "Звезда", "number": "XVII", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-star.jpg", "description": "Надежда, вера, вдохновение", "meaning": "Надежда, вера, ясность" },
+            { "id": 18, "name": "Луна", "number": "XVIII", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-moon.jpg", "description": "Интуиция, иллюзия, подсознание", "meaning": "Интуиция, иллюзия, страхи" },
+            { "id": 19, "name": "Солнце", "number": "XIX", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-sun.jpg", "description": "Успех, радость, светлое будущее", "meaning": "Успех, радость, светлое будущее" },
+            { "id": 20, "name": "Суд", "number": "XX", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/judgement.jpg", "description": "Пробуждение, зов, возрождение", "meaning": "Пробуждение, зов, возрождение" },
+            { "id": 21, "name": "Мир", "number": "XXI", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/the-world.jpg", "description": "Завершение, целостность, путешествие", "meaning": "Завершение, целостность, путь" },
+            { "id": 22, "name": "Туз Жезлов", "number": "1", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ace-of-wands.jpg", "description": "Новое начало, творчество, энергия", "meaning": "Творчество, энергия, начало" },
+            { "id": 23, "name": "Двойка Жезлов", "number": "2", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/two-of-wands.jpg", "description": "Планирование, выбор, альтернативы", "meaning": "Планирование, выбор, потенциал" },
+            { "id": 24, "name": "Тройка Жезлов", "number": "3", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/three-of-wands.jpg", "description": "Предвидение, путешествие, открытие", "meaning": "Путешествие, открытие, расширение" },
+            { "id": 25, "name": "Четвёрка Жезлов", "number": "4", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/four-of-wands.jpg", "description": "Праздество, стабильность, успех", "meaning": "Праздество, счастье, стабильность" },
+            { "id": 26, "name": "Пятёрка Жезлов", "number": "5", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/five-of-wands.jpg", "description": "Конфликт, испытание, разногласие", "meaning": "Конфликт, испытание, напряжение" },
+            { "id": 27, "name": "Шестёрка Жезлов", "number": "6", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/six-of-wands.jpg", "description": "Успех, признание, репутация", "meaning": "Успех, признание, авторитет" },
+            { "id": 28, "name": "Семёрка Жезлов", "number": "7", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/seven-of-wands.jpg", "description": "Защита, вызов, стойкость", "meaning": "Защита, вызов, упорство" },
+            { "id": 29, "name": "Восьмёрка Жезлов", "number": "8", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/eight-of-wands.jpg", "description": "Движение, скорость, прогресс", "meaning": "Скорость, движение, прогресс" },
+            { "id": 30, "name": "Девятка Жезлов", "number": "9", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/nine-of-wands.jpg", "description": "Готовность, защита, выносливость", "meaning": "Готовность, защита, устойчивость" },
+            { "id": 31, "name": "Десятка Жезлов", "number": "10", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ten-of-wands.jpg", "description": "Бремя, усталость, ответственность", "meaning": "Бремя, усталость, тяжесть" },
+            { "id": 32, "name": "Паж Жезлов", "number": "11", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/page-of-wands.jpg", "description": "Молодость, энтузиазм, новости", "meaning": "Энтузиазм, молодость, новости" },
+            { "id": 33, "name": "Рыцарь Жезлов", "number": "12", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/knight-of-wands.jpg", "description": "Энергия, путешествие, отвага", "meaning": "Энергия, путешествие, отвага" },
+            { "id": 34, "name": "Королева Жезлов", "number": "13", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/queen-of-wands.jpg", "description": "Самостоятельность, творчество, уверенность", "meaning": "Уверенность, творчество, воля" },
+            { "id": 35, "name": "Король Жезлов", "number": "14", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/king-of-wands.jpg", "description": "Лидерство, авторитет, величие", "meaning": "Лидерство, авторитет, воля" },
+            { "id": 36, "name": "Туз Чаш", "number": "1", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ace-of-cups.jpg", "description": "Любовь, эмоции, творчество", "meaning": "Любовь, эмоции, творчество" },
+            { "id": 37, "name": "Двойка Чаш", "number": "2", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/two-of-cups.jpg", "description": "Союз, партнёрство, любовь", "meaning": "Партнёрство, единство, гармония" },
+            { "id": 38, "name": "Тройка Чаш", "number": "3", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/three-of-cups.jpg", "description": "Праздество, радость, воссоединение", "meaning": "Радость, праздество, воссоединение" },
+            { "id": 39, "name": "Четвёрка Чаш", "number": "4", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/four-of-cups.jpg", "description": "Апатия, размышление, сомнения", "meaning": "Апатия, сомнения, размышление" },
+            { "id": 40, "name": "Пятёрка Чаш", "number": "5", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/five-of-cups.jpg", "description": "Грусть, потеря, разочарование", "meaning": "Грусть, потеря, разочарование" },
+            { "id": 41, "name": "Шестёрка Чаш", "number": "6", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/six-of-cups.jpg", "description": "Прошлое, память, невинность", "meaning": "Память, прошлое, невинность" },
+            { "id": 42, "name": "Семёрка Чаш", "number": "7", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/seven-of-cups.jpg", "description": "Иллюзии, выбор, желания", "meaning": "Иллюзии, выбор, желания" },
+            { "id": 43, "name": "Восьмёрка Чаш", "number": "8", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/eight-of-cups.jpg", "description": "Уход, поиск, отступление", "meaning": "Уход, поиск, жертва" },
+            { "id": 44, "name": "Девятка Чаш", "number": "9", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/nine-of-cups.jpg", "description": "Счастье, удовлетворение, желание", "meaning": "Счастье, удовлетворение, желание" },
+            { "id": 45, "name": "Десятка Чаш", "number": "10", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ten-of-cups.jpg", "description": "Счастье семьи, гармония, завершение", "meaning": "Семья, гармония, счастье" },
+            { "id": 46, "name": "Паж Чаш", "number": "11", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/page-of-cups.jpg", "description": "Молодость, чувствительность, творчество", "meaning": "Молодость, чувствительность, новизна" },
+            { "id": 47, "name": "Рыцарь Чаш", "number": "12", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/knight-of-cups.jpg", "description": "Романтика, мечта, предложение", "meaning": "Романтика, мечта, предложение" },
+            { "id": 48, "name": "Королева Чаш", "number": "13", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/queen-of-cups.jpg", "description": "Интуиция, сочувствие, творчество", "meaning": "Интуиция, сочувствие, забота" },
+            { "id": 49, "name": "Король Чаш", "number": "14", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/king-of-cups.jpg", "description": "Контроль, мудрость, хладнокровие", "meaning": "Мудрость, контроль, спокойствие" },
+            { "id": 50, "name": "Туз Мечей", "number": "1", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ace-of-swords.jpg", "description": "Истина, ясность, озарение", "meaning": "Истина, ясность, озарение" },
+            { "id": 51, "name": "Двойка Мечей", "number": "2", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/two-of-swords.jpg", "description": "Выбор, затруднение, баланс", "meaning": "Выбор, затруднение, баланс" },
+            { "id": 52, "name": "Тройка Мечей", "number": "3", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/three-of-swords.jpg", "description": "Боль, конфликт, печаль", "meaning": "Боль, конфликт, печаль" },
+            { "id": 53, "name": "Четвёрка Мечей", "number": "4", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/four-of-swords.jpg", "description": "Отдых, восстановление, мир", "meaning": "Отдых, восстановление, тишина" },
+            { "id": 54, "name": "Пятёрка Мечей", "number": "5", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/five-of-swords.jpg", "description": "Поражение, потеря, позор", "meaning": "Поражение, потеря, позор" },
+            { "id": 55, "name": "Шестёрка Мечей", "number": "6", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/six-of-swords.jpg", "description": "Путешествие, переход, движение", "meaning": "Путешествие, переход, движение" },
+            { "id": 56, "name": "Семёрка Мечей", "number": "7", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/seven-of-swords.jpg", "description": "Обман, хитрость, кража", "meaning": "Обман, хитрость, кража" },
+            { "id": 57, "name": "Восьмёрка Мечей", "number": "8", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/eight-of-swords.jpg", "description": "Ограничение, ловушка, ограниченность", "meaning": "Ограничение, ловушка, неволя" },
+            { "id": 58, "name": "Девятка Мечей", "number": "9", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/nine-of-swords.jpg", "description": "Тревога, страх, кошмары", "meaning": "Тревога, страх, отчаяние" },
+            { "id": 59, "name": "Десятка Мечей", "number": "10", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ten-of-swords.jpg", "description": "Конец, разрушение, завершение", "meaning": "Конец, разрушение, завершение" },
+            { "id": 60, "name": "Паж Мечей", "number": "11", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/page-of-swords.jpg", "description": "Молодость, любопытство, информация", "meaning": "Молодость, любопытство, новости" },
+            { "id": 61, "name": "Рыцарь Мечей", "number": "12", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/knight-of-swords.jpg", "description": "Агрессия, скорость, боевой дух", "meaning": "Скорость, агрессия, отвага" },
+            { "id": 62, "name": "Королева Мечей", "number": "13", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/queen-of-swords.jpg", "description": "Ясность, честность, независимость", "meaning": "Ясность, честность, сила" },
+            { "id": 63, "name": "Король Мечей", "number": "14", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/king-of-swords.jpg", "description": "Логика, справедливость, авторитет", "meaning": "Логика, справедливость, истина" },
+            { "id": 64, "name": "Туз Пентаклей", "number": "1", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ace-of-pentacles.jpg", "description": "Благополучие, новая возможность, подарок", "meaning": "Благополучие, возможность, подарок" },
+            { "id": 65, "name": "Двойка Пентаклей", "number": "2", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/two-of-pentacles.jpg", "description": "Баланс, приспособление, гибкость", "meaning": "Баланс, приспособление, гибкость" },
+            { "id": 66, "name": "Тройка Пентаклей", "number": "3", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/three-of-pentacles.jpg", "description": "Сотрудничество, мастерство, работа", "meaning": "Сотрудничество, мастерство, работа" },
+            { "id": 67, "name": "Четвёрка Пентаклей", "number": "4", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/four-of-pentacles.jpg", "description": "Стабильность, удержание, безопасность", "meaning": "Стабильность, удержание, жадность" },
+            { "id": 68, "name": "Пятёрка Пентаклей", "number": "5", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/five-of-pentacles.jpg", "description": "Потеря, бедность, отверженность", "meaning": "Потеря, бедность, отверженность" },
+            { "id": 69, "name": "Шестёрка Пентаклей", "number": "6", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/six-of-pentacles.jpg", "description": "Щедрость, справедливость, баланс", "meaning": "Щедрость, справедливость, баланс" },
+            { "id": 70, "name": "Семёрка Пентаклей", "number": "7", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/seven-of-pentacles.jpg", "description": "Оценка, переоценка, ожидание", "meaning": "Оценка, переоценка, ожидание" },
+            { "id": 71, "name": "Восьмёрка Пентаклей", "number": "8", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/eight-of-pentacles.jpg", "description": "Обучение, совершенствование, мастерство", "meaning": "Обучение, мастерство, прогресс" },
+            { "id": 72, "name": "Девятка Пентаклей", "number": "9", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/nine-of-pentacles.jpg", "description": "Достаток, независимость, успех", "meaning": "Достаток, независимость, успех" },
+            { "id": 73, "name": "Десятка Пентаклей", "number": "10", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/ten-of-pentacles.jpg", "description": "Богатство, семья, наследство", "meaning": "Богатство, семья, наследство" },
+            { "id": 74, "name": "Паж Пентаклей", "number": "11", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/page-of-pentacles.jpg", "description": "Молодость, амбиция, обучение", "meaning": "Молодость, амбиция, обучение" },
+            { "id": 75, "name": "Рыцарь Пентаклей", "number": "12", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/knight-of-pentacles.jpg", "description": "Трудолюбие, надёжность, честность", "meaning": "Трудолюбие, надёжность, честность" },
+            { "id": 76, "name": "Королева Пентаклей", "number": "13", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/queen-of-pentacles.jpg", "description": "Практичность, забота, достаток", "meaning": "Практичность, забота, достаток" },
+            { "id": 77, "name": "Король Пентаклей", "number": "14", "image": "https://www.free-tarot-reading.net/img/cards/rider-waite/king-of-pentacles.jpg", "description": "Богатство, власть, достижение", "meaning": "Богатство, власть, лидерство" }
+        ];
+
+        // ========== УПРАВЛЕНИЕ ЗВУКОМ ==========
+        let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+        const btnSound = document.getElementById('btn-sound');
+
+        updateSoundButtonText();
+
+        btnSound.addEventListener('click', (e) => {
+            e.preventDefault();
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('soundEnabled', soundEnabled);
+            updateSoundButtonText();
+        });
+
+        function updateSoundButtonText() {
+            btnSound.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+        }
+
+        function playSound() {
+            if (soundEnabled) {
+                try {
+                    playMagicSound();
+                } catch (err) {
+                    console.log('Звук не доступен:', err);
+                }
+            }
+        }
+
+        // ========== ЛОГИКА ГАДАНИЯ ==========
+        const btnAsk = document.getElementById('btn-ask');
+        const cardContainer = document.getElementById('card-container');
+        const emptyText = document.getElementById('empty-text');
+
+        function getRandomCard() {
+            return cards[Math.floor(Math.random() * cards.length)];
+        }
+
+        btnAsk.addEventListener('click', (e) => {
+            e.preventDefault();
+            btnAsk.disabled = true;
+            playSound();
+            cardContainer.classList.remove('show');
+            emptyText.style.display = 'block';
+
+            setTimeout(() => {
+                const randomCard = getRandomCard();
+                document.getElementById('card-number').textContent = `Карта № ${randomCard.number}`;
+                document.getElementById('card-image').src = randomCard.image;
+                document.getElementById('card-image').alt = randomCard.name;
+                document.getElementById('card-name').textContent = randomCard.name;
+                document.getElementById('card-description').textContent = randomCard.description;
+                document.getElementById('card-meaning').textContent = randomCard.meaning;
+                emptyText.style.display = 'none';
+                cardContainer.classList.add('show');
+
+                setTimeout(() => {
+                    btnAsk.disabled = false;
+                }, 2500);
+            }, 400);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Таро Оракул загружено! 🔮');
+        });
+    </script>
+</body>
+</html>
